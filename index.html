@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="坦克大战 Tank Battle — 纯 HTML5 Canvas 打造的经典坦克大战游戏，无需任何依赖，打开即玩。">
+  <meta name="theme-color" content="#070a0f">
+  <title>坦克大战 · Tank Battle</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2310151d'/%3E%3Crect x='14' y='24' width='10' height='28' rx='3' fill='%23ffcc4d'/%3E%3Crect x='40' y='24' width='10' height='28' rx='3' fill='%23ffcc4d'/%3E%3Crect x='22' y='28' width='20' height='20' rx='4' fill='%23ffb020'/%3E%3Crect x='29' y='8' width='6' height='26' rx='2' fill='%23e8eef6'/%3E%3Ccircle cx='32' cy='36' r='7' fill='%23ffe08a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34"><rect x="14" y="24" width="10" height="28" rx="3" fill="#ffcc4d"/><rect x="40" y="24" width="10" height="28" rx="3" fill="#ffcc4d"/><rect x="22" y="28" width="20" height="20" rx="4" fill="#ffb020"/><rect x="29" y="8" width="6" height="26" rx="2" fill="#e8eef6"/><circle cx="32" cy="36" r="7" fill="#ffe08a"/></svg>
+        </span>
+        <div class="brand-text">
+          <h1>坦克大战</h1>
+          <p>TANK BATTLE · HTML5 CANVAS</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnSound" class="icon-btn" type="button" title="音效开关 (M)" aria-label="音效开关">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        </button>
+        <button id="btnPause" class="icon-btn" type="button" title="暂停 (P)" aria-label="暂停">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="playfield" aria-label="游戏区域">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="game" width="624" height="624"></canvas>
+          <div id="overlay" class="overlay"></div>
+        </div>
+      </section>
+
+      <aside class="hud" aria-label="游戏信息">
+        <div class="hud-row">
+          <div class="card stat">
+            <span class="label">关卡</span>
+            <span class="value" id="hudStage">01</span>
+            <span class="sub" id="hudStageMax">/ 06</span>
+          </div>
+          <div class="card stat">
+            <span class="label">得分</span>
+            <span class="value gold" id="hudScore">0</span>
+            <span class="sub">最高 <b id="hudHigh">0</b></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="label">生命</span>
+            <span class="lives-count"><b id="hudLives">3</b></span>
+          </div>
+          <div id="hudLivesIcons" class="lives-icons"></div>
+        </div>
+
+        <div class="card enemies-card">
+          <div class="card-head">
+            <span class="label">剩余敌军</span>
+            <span class="enemy-count"><b id="hudEnemies">20</b></span>
+          </div>
+          <div id="hudEnemyIcons" class="enemy-icons"></div>
+          <div class="legend">
+            <span><i class="dot basic"></i>普通</span>
+            <span><i class="dot fast"></i>快速</span>
+            <span><i class="dot power"></i>火力</span>
+            <span><i class="dot armor"></i>装甲</span>
+          </div>
+        </div>
+
+        <div class="card status-card" id="statusCard">
+          <span class="label">当前状态</span>
+          <div id="hudStatus" class="status-list"><span class="status-none">一切正常</span></div>
+        </div>
+
+        <div class="card help-card">
+          <span class="label">操作说明</span>
+          <ul class="keys">
+            <li><span class="kbd-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><em>移动</em></li>
+            <li><span class="kbd-group"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><em>移动</em></li>
+            <li><span class="kbd-group"><kbd>空格</kbd><kbd>J</kbd></span><em>开火</em><span class="kbd-group"><kbd>P</kbd></span><em>暂停</em></li>
+            <li><span class="kbd-group"><kbd>M</kbd></span><em>音效开关</em><span class="kbd-group"><kbd>Esc</kbd></span><em>暂停</em></li>
+          </ul>
+        </div>
+      </aside>
+
+      <section class="touch-bar" id="touchBar" aria-label="触屏控制">
+        <div class="dpad" id="dpad">
+          <button type="button" class="dpad-btn up" data-dir="up" aria-label="上">▲</button>
+          <button type="button" class="dpad-btn left" data-dir="left" aria-label="左">◀</button>
+          <span class="dpad-center"></span>
+          <button type="button" class="dpad-btn right" data-dir="right" aria-label="右">▶</button>
+          <button type="button" class="dpad-btn down" data-dir="down" aria-label="下">▼</button>
+        </div>
+        <button type="button" class="fire-btn" id="fireBtn" aria-label="开火">开火<small>FIRE</small></button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>保护基地雄鹰，消灭所有敌方坦克</span>
+      <span class="sep">·</span>
+      <span>纯前端实现，无任何依赖</span>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
